@@ -144,5 +144,7 @@ The MIA POS system sends the transaction result to the `callbackUrl` as a `POST`
 
 For more details, refer to the [Signature Verification Guide](./signature-verification.md).
 
+**Delivery and retries.** Answer with any `2xx` status once you have accepted the callback. If your server answers with another status, does not answer within 60 seconds or cannot be reached, MIA POS sends the callback again after 30 s, 2 min, 10 min, 30 min, 2 h, 6 h, 12 h and 24 h: up to 9 attempts over about 45 hours. Every attempt carries the same body and the same signature, so the same `paymentId` with the same `status` can arrive more than once: process it once and answer `2xx` to the repeats. If all 9 attempts fail, the callback is not sent again; check the result with `GET /ecomm/api/v1/payment/{paymentId}`.
+
 ---
 

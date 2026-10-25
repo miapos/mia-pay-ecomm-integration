@@ -144,4 +144,6 @@ Sistemul MIA POS trimite rezultatele tranzacțiilor către `callbackUrl` sub for
 
 Consultați [Ghidul de verificare a semnăturii](./signature-verification.md) pentru detalii.
 
+**Livrare și repetări.** Răspundeți cu orice cod `2xx` după ce ați acceptat callback-ul. Dacă serverul dvs. răspunde cu alt cod, nu răspunde în 60 de secunde sau nu poate fi accesat, MIA POS trimite callback-ul din nou după 30 s, 2 min, 10 min, 30 min, 2 h, 6 h, 12 h și 24 h: până la 9 încercări în aproximativ 45 de ore. Fiecare încercare are același corp și aceeași semnătură, așa că același `paymentId` cu același `status` poate sosi de mai multe ori: procesați-l o singură dată și răspundeți `2xx` la repetări. Dacă toate cele 9 încercări eșuează, callback-ul nu mai este trimis; verificați rezultatul prin `GET /ecomm/api/v1/payment/{paymentId}`.
+
 ---

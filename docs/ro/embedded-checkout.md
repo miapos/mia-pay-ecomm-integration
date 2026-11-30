@@ -10,7 +10,7 @@ Acest document explică cum poate fi acceptată o plată **MIA POS eComm** direc
 
 - [Prezentare generală a protocolului](./protocol-overview.md)
 - [Ghid de verificare a semnăturii](./signature-verification.md)
-- [Documentația API (descărcați și deschideți în browser)](../mia-ecomm-api_v0.1.1.html)
+- [Documentația API (descărcați și deschideți în browser)](../mia-ecomm-api.html)
 
 ---
 
@@ -244,7 +244,7 @@ Lista băncilor participante la MIA, cu linkuri către aplicațiile lor și logo
 
 1. **Suma se stabilește pe serverul comerciantului.** Browserul primește doar `paymentId`. Suma este setată de backend în `POST /ecomm/api/v1/pay` și nu poate fi modificată din pagină.
 2. **Fără secrete în browser.** `merchantId`, `secretKey` și token-urile de acces rămân pe backend.
-3. **Comanda o confirmă backend-ul.** Marcați comanda ca plătită doar după un callback semnat valid (consultați [Ghidul de verificare a semnăturii](./signature-verification.md)) sau după `GET /ecomm/api/v1/payment/{paymentId}` cu token-ul dumneavoastră. Browserul este sub controlul clientului: oricine poate declanșa `onSuccess` din consola browserului.
+3. **Comanda o confirmă backend-ul.** Marcați comanda ca plătită doar după un callback semnat care a trecut verificarea și controalele din secțiunea 4 a [Ghidului de verificare a semnăturii](./signature-verification.md) sau după ce `GET /ecomm/api/v1/payment/{paymentId}` cu token-ul dumneavoastră a întors `status` `SUCCESS`. Browserul este sub controlul clientului: oricine poate declanșa `onSuccess` din consola browserului.
 4. **Tratați `paymentId` la fel ca linkul `checkoutPage`.** Cine îl are poate vedea statusul plății, suma și codul QR și poate deschide pagina de plată MIA POS, care afișează denumirea și adresa magazinului, numărul comenzii și descrierea plății (pentru plățile `rtp` — și numele și telefonul clientului). Nu îl trimiteți în sisteme de analiză și nici în jurnale publice.
 5. **Content Security Policy.** Dacă pagina folosește CSP, permiteți:
    - `script-src` și `connect-src`: URL-ul de bază eComm;

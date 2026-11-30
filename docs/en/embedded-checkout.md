@@ -10,7 +10,7 @@ This document explains how to accept a **MIA POS eComm** payment directly on you
 
 - [Protocol Overview](./protocol-overview.md)
 - [Signature Verification Guide](./signature-verification.md)
-- [API Documentation (download and open in browser)](../mia-ecomm-api_v0.1.1.html)
+- [API Documentation (download and open in browser)](../mia-ecomm-api.html)
 
 ---
 
@@ -244,7 +244,7 @@ The list of banks participating in MIA, with links to their apps and logos. MIA 
 
 1. **The amount is fixed on your server.** The browser receives only `paymentId`. The amount is set by your backend in `POST /ecomm/api/v1/pay` and cannot be changed from the page.
 2. **No secrets in the browser.** `merchantId`, `secretKey` and access tokens stay on your backend.
-3. **The backend confirms the order.** Mark the order as paid only after a valid signed callback (see the [Signature Verification Guide](./signature-verification.md)) or after `GET /ecomm/api/v1/payment/{paymentId}` with your token. The browser is under the customer's control: anyone can trigger `onSuccess` from the browser console.
+3. **The backend confirms the order.** Mark the order as paid only after a signed callback that passed verification and the checks of section 4 of the [Signature Verification Guide](./signature-verification.md), or after `GET /ecomm/api/v1/payment/{paymentId}` with your token has returned `status` `SUCCESS`. The browser is under the customer's control: anyone can trigger `onSuccess` from the browser console.
 4. **Treat `paymentId` the same way as the `checkoutPage` link.** Whoever has it can see the payment status, the amount and the QR code, and can open the MIA POS payment page, which shows your shop name and address, the order number and the payment description (for `rtp` payments, also the customer's name and phone number). Do not send it to analytics systems or public logs.
 5. **Content Security Policy.** If your page uses CSP, allow:
    - `script-src` and `connect-src`: your eComm base URL;

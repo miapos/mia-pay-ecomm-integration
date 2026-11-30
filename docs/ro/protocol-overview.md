@@ -71,8 +71,29 @@ Content-Type: application/json
 Ce trebuie să facă integrarea:
 
 - La `429`, așteptați numărul de secunde indicat în `Retry-After`, apoi repetați solicitarea.
-- Nu repetați în buclă `merchantId` / `secretKey` refuzate: un răspuns `400` sau `401` nu se schimbă la repetare, verificați datele de acces.
+- Nu repetați în buclă `merchantId` / `secretKey` refuzate: un răspuns `400` sau `401` nu se schimbă la repetare, verificați datele de acces (pentru un `400` cu `errorCode` `"4"`, vedeți mai jos).
 - Păstrați `accessToken` primit până la expirare (`accessTokenExpiresIn`, în secunde) și reînnoiți-l prin `refreshToken` (secțiunea 3.2). Nu solicitați o nouă pereche de token-uri pentru fiecare operațiune.
+
+**Comerciant neactivat de bancă.** Banca poate înregistra un comerciant care nu este încă activat. Un astfel de comerciant nu poate accepta plăți până când banca nu îl activează. Până atunci, solicitările `POST /ecomm/api/v1/token`, `POST /ecomm/api/v1/pay` și `POST /ecomm/api/v1/request-to-pay/direct` sunt refuzate cu `400 Bad Request` și codul de eroare `"4"`:
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "errorCode": "4",
+  "errorMessage": "Merchant is not activated"
+}
+```
+
+- `/ecomm/api/v1/token` răspunde astfel doar după ce `merchantId` și `secretKey` au fost acceptate; token-urile nu se emit. Cu un `secretKey` greșit, răspunsul este `401`, ca pentru orice comerciant. Acest refuz nu se numără la limita de autentificări refuzate, ci doar la limita de solicitări de token.
+- `/ecomm/api/v1/pay` și `/ecomm/api/v1/request-to-pay/direct` nu creează nicio plată, iar clientului nu i se trimite nicio cerere de plată.
+
+Ce trebuie să facă integrarea:
+
+- Deosebiți acest răspuns de alte răspunsuri `400` după `errorCode` `"4"`, nu după textul din `errorMessage`.
+- Nu repetați solicitarea în buclă: răspunsul nu se schimbă până când banca nu activează comerciantul. Datele de acces nu sunt cauza; comerciantul trebuie să se adreseze băncii sale.
+- Refuzul încetează odată ce banca activează comerciantul.
 
 #### **3.2. Reîmprospătarea token-ului**
 

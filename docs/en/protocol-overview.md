@@ -71,8 +71,29 @@ Content-Type: application/json
 What your integration should do:
 
 - On `429`, wait for the number of seconds given in `Retry-After`, then repeat the request.
-- Do not repeat a refused `merchantId` / `secretKey` in a loop: a `400` or `401` response will not change on retry, check the credentials instead.
+- Do not repeat a refused `merchantId` / `secretKey` in a loop: a `400` or `401` response will not change on retry, check the credentials instead (for a `400` with `errorCode` `"4"`, see below).
 - Keep the received `accessToken` until it expires (`accessTokenExpiresIn`, in seconds) and renew it with the `refreshToken` (section 3.2). Do not request a new token pair for every operation.
+
+**Merchant not activated by the bank.** The bank can register a merchant that is not activated yet. Such a merchant cannot accept payments until the bank activates it. Until then, the requests `POST /ecomm/api/v1/token`, `POST /ecomm/api/v1/pay` and `POST /ecomm/api/v1/request-to-pay/direct` are refused with `400 Bad Request` and error code `"4"`:
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "errorCode": "4",
+  "errorMessage": "Merchant is not activated"
+}
+```
+
+- `/ecomm/api/v1/token` returns this response only after the `merchantId` and `secretKey` have been accepted; no tokens are issued. With a wrong `secretKey` the response is `401`, as for any merchant. This refusal does not count towards the refused sign-ins limit, only towards the token requests limit.
+- `/ecomm/api/v1/pay` and `/ecomm/api/v1/request-to-pay/direct` create no payment, and no request to pay is sent to the client.
+
+What your integration should do:
+
+- Tell this response apart from other `400` responses by `errorCode` `"4"`, not by the text of `errorMessage`.
+- Do not repeat the request in a loop: the response will not change until the bank activates the merchant. The credentials are not the cause; the merchant should contact its bank.
+- The refusal ends once the bank activates the merchant.
 
 #### **3.2. Refreshing the Access Token**
 

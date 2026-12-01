@@ -31,9 +31,9 @@ Pentru a începe integrarea cu MIA POS eComm, comerciantul trebuie să configure
 
 Înainte de inițierea procesului de plată, comerciantul trebuie să colecteze următoarele informații despre comandă:
 
-- **orderId**: Identificatorul comenzii dvs. (generat de comerciant). Păstrați-l unic la dvs.: MIA POS nu verifică dacă este unic, iar un `POST /ecomm/api/v1/pay` repetat cu același `orderId` creează o altă plată. Nu folosiți `;` în el (vezi [Ghidul de verificare a semnăturii](./signature-verification.md), secțiunea 3).
+- **orderId**: Identificatorul comenzii dvs. (generat de comerciant). Păstrați-l unic la dvs.: MIA POS nu verifică dacă este unic, iar un `POST /ecomm/api/v1/pay` repetat cu același `orderId` creează o altă plată. Nu folosiți `;` în el (vezi [Ghidul de verificare a semnăturii](./signature-verification.md), secțiunea 3): începând cu versiunea din decembrie 2026 (W49), o solicitare cu `;` în `orderId` este refuzată cu `400` (`errorCode` `"1"`).
 - **amount**: Suma plății (în format decimal, ex. `100.00`).
-- **currency**: Moneda utilizată (ex. `MDL`).
+- **currency**: Moneda plății: codul alfabetic ISO 4217 cu majuscule (ex. `MDL`). Începând cu versiunea din decembrie 2026 (W49), orice altă valoare, inclusiv codul numeric `498` sau `mdl` cu minuscule, este refuzată cu `400` (`errorCode` `"1"`).
 - **payDescription**: Descrierea plății (ex. `Plata pentru comanda #123`).
 - **clientName**: (Opțional) Numele clientului.
 - **clientPhone**: (Opțional) Numărul de telefon al clientului.

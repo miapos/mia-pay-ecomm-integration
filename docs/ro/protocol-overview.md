@@ -6,7 +6,7 @@ Acest document descrie în detaliu modul de funcționare a protocolului **MIA PO
 
 ## Documentație suplimentară
 
-- [Documentația API (descărcați și deschideți în browser)](../mia-ecomm-api.html)
+- [Documentația API (descărcați și deschideți în browser)](../mia-ecomm-api.html): descrie versiunea din decembrie 2026 (W49); codul de eroare `"4"` apare doar începând cu această versiune
 - [Ghid de verificare a semnăturii](./signature-verification.md)
 - [Plata pe pagina magazinului, fără redirecționare (versiune preliminară)](./embedded-checkout.md)
 
@@ -85,6 +85,8 @@ Content-Type: application/json
   "errorMessage": "Merchant is not activated"
 }
 ```
+
+> Codul `"4"` se returnează începând cu versiunea din decembrie 2026 (W49). Instalările cu o versiune mai veche nu îl returnează.
 
 - `/ecomm/api/v1/token` răspunde astfel doar după ce `merchantId` și `secretKey` au fost acceptate; token-urile nu se emit. Cu un `secretKey` greșit, răspunsul este `401`, ca pentru orice comerciant. Acest refuz nu se numără la limita de autentificări refuzate, ci doar la limita de solicitări de token.
 - `/ecomm/api/v1/pay` și `/ecomm/api/v1/request-to-pay/direct` nu creează nicio plată, iar clientului nu i se trimite nicio cerere de plată.

@@ -6,7 +6,7 @@ This document provides a detailed explanation of the **MIA POS eComm** protocol 
 
 ## Additional Documentation
 
-- [API Documentation (download and open in browser)](../mia-ecomm-api.html)
+- [API Documentation (download and open in browser)](../mia-ecomm-api.html): describes the December 2026 release (W49); error code `"4"` comes only from that release on
 - [Signature Verification Guide](./signature-verification.md)
 - [Embedded Checkout: accepting the payment on your own page (preview)](./embedded-checkout.md)
 
@@ -85,6 +85,8 @@ Content-Type: application/json
   "errorMessage": "Merchant is not activated"
 }
 ```
+
+> Code `"4"` is returned starting with the December 2026 release (W49). Installations with an older release do not return it.
 
 - `/ecomm/api/v1/token` returns this response only after the `merchantId` and `secretKey` have been accepted; no tokens are issued. With a wrong `secretKey` the response is `401`, as for any merchant. This refusal does not count towards the refused sign-ins limit, only towards the token requests limit.
 - `/ecomm/api/v1/pay` and `/ecomm/api/v1/request-to-pay/direct` create no payment, and no request to pay is sent to the client.

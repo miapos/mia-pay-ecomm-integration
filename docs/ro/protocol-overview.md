@@ -6,7 +6,7 @@ Acest document descrie în detaliu modul de funcționare a protocolului **MIA PO
 
 ## Documentație suplimentară
 
-- [Documentația API (descărcați și deschideți în browser)](../mia-ecomm-api_v0.0.1.html)
+- [Documentația API (descărcați și deschideți în browser)](../mia-ecomm-api.html): descrie versiunea din decembrie 2026; codul de eroare `"4"` apare doar începând cu această versiune
 - [Ghid de verificare a semnăturii](./signature-verification.md)
 - [Plata pe pagina magazinului, fără redirecționare (versiune preliminară)](./embedded-checkout.md)
 
@@ -31,9 +31,9 @@ Pentru a începe integrarea cu MIA POS eComm, comerciantul trebuie să configure
 
 Înainte de inițierea procesului de plată, comerciantul trebuie să colecteze următoarele informații despre comandă:
 
-- **orderId**: Un identificator unic pentru comandă (generat de comerciant).
+- **orderId**: Identificatorul comenzii dvs. (generat de comerciant). Păstrați-l unic la dvs.: MIA POS nu verifică dacă este unic, iar un `POST /ecomm/api/v1/pay` repetat cu același `orderId` creează o altă plată. Nu folosiți `;` în el (vezi [Ghidul de verificare a semnăturii](./signature-verification.md), secțiunea 3): începând cu versiunea din decembrie 2026, o solicitare cu `;` în `orderId` este refuzată cu `400` (`errorCode` `"1"`).
 - **amount**: Suma plății (în format decimal, ex. `100.00`).
-- **currency**: Moneda utilizată (ex. `MDL`).
+- **currency**: Moneda plății: codul alfabetic ISO 4217 cu majuscule (ex. `MDL`). Începând cu versiunea din decembrie 2026, orice altă valoare, inclusiv codul numeric `498` sau `mdl` cu minuscule, este refuzată cu `400` (`errorCode` `"1"`).
 - **payDescription**: Descrierea plății (ex. `Plata pentru comanda #123`).
 - **clientName**: (Opțional) Numele clientului.
 - **clientPhone**: (Opțional) Numărul de telefon al clientului.
@@ -85,6 +85,8 @@ Content-Type: application/json
   "errorMessage": "Merchant is not activated"
 }
 ```
+
+> Codul `"4"` se returnează începând cu versiunea din decembrie 2026. Instalările cu o versiune mai veche nu îl returnează.
 
 - `/ecomm/api/v1/token` răspunde astfel doar după ce `merchantId` și `secretKey` au fost acceptate; token-urile nu se emit. Cu un `secretKey` greșit, răspunsul este `401`, ca pentru orice comerciant. Acest refuz nu se numără la limita de autentificări refuzate, ci doar la limita de solicitări de token.
 - `/ecomm/api/v1/pay` și `/ecomm/api/v1/request-to-pay/direct` nu creează nicio plată, iar clientului nu i se trimite nicio cerere de plată.
@@ -141,7 +143,12 @@ Sistemul MIA POS trimite rezultatele tranzacțiilor către `callbackUrl` sub for
 
 - **Tip:** `GET`
 - **Endpoint:** `/ecomm/api/v1/public-key`
+- **Antet:** `Authorization: Bearer <accessToken>`
+
+Callback-ul se trimite doar cu un status final: `SUCCESS`, `EXPIRED` sau `FAILED`. O semnătură validă nu înseamnă încă că plata este a dvs.: acceptați doar câmpurile din ghid, verificați `status`, `paymentId`, `amount`, `currency` și `terminalId` față de comanda dvs. și confirmați statusul cu `GET /ecomm/api/v1/payment/{paymentId}` înainte de a livra marfa.
 
 Consultați [Ghidul de verificare a semnăturii](./signature-verification.md) pentru detalii.
+
+**Livrare și reîncercări.** Dați ca `callbackUrl` adresa HTTPS finală și nu vă bazați pe redirecționări. Răspundeți cu orice cod `2xx` după ce ați acceptat callback-ul. Dacă serverul dvs. răspunde cu alt cod, nu răspunde în 60 de secunde sau nu poate fi accesat, MIA POS trimite callback-ul din nou după 30 s, 2 min, 10 min, 30 min, 2 h, 6 h, 12 h și 24 h: până la 9 încercări în aproximativ 45 de ore. Fiecare încercare are același corp și aceeași semnătură, așa că același `paymentId` cu același `status` poate sosi de mai multe ori: procesați-l o singură dată și răspundeți `2xx` la reîncercări. Callback-urile pot veni și în altă ordine: `SUCCESS` este final, deci nu mutați niciodată o comandă din `SUCCESS` din cauza unui callback `EXPIRED` sau `FAILED` venit mai târziu; dacă un callback aduce alt status decât cel procesat înainte, confirmați-l cu `GET /ecomm/api/v1/payment/{paymentId}` înainte de a acționa. Dacă toate cele 9 încercări eșuează, callback-ul nu mai este trimis; verificați rezultatul prin `GET /ecomm/api/v1/payment/{paymentId}`.
 
 ---

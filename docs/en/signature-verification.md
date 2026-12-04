@@ -317,6 +317,7 @@ def verify_callback(raw_body: str, public_key_base64: str) -> Optional[Dict[str,
 - Any `2xx` answer within 60 seconds accepts the callback. Otherwise it is repeated after 30 s, 2 min, 10 min, 30 min, 2 h, 6 h, 12 h and 24 h (at most 9 attempts) with the **same body and the same signature**.
 - A callback can arrive more than once, and it carries no send time (`paymentDate` is the time of the payment, not of the callback): process it idempotently by `paymentId` and `status` (a repeat with the same status changes nothing) and fulfil each order once. `SUCCESS` is final: never move an order away from `SUCCESS` because of a later `EXPIRED` or `FAILED` callback, callbacks can arrive out of order. If a callback brings a status other than the one you processed before, confirm it with `GET /ecomm/api/v1/payment/{paymentId}` before acting on it. If it has not arrived, check the payment with `GET /ecomm/api/v1/payment/{paymentId}`.
 - Give the final HTTPS address as `callbackUrl` and do not rely on redirects. Over plain HTTP the callback can be read on the way.
+- Starting with the December 2026 release, `callbackUrl` must be a public internet address. Callbacks are not sent to private, internal, local, service or reserved addresses, to names that resolve to them, or to such an address behind a redirect. MIA POS calls your address directly, without a proxy.
 
 More in the [Protocol Overview](./protocol-overview.md), section 5, and in the [API documentation](../mia-ecomm-api.html) (sections "Callback delivery" and "Verifying the callback signature").
 

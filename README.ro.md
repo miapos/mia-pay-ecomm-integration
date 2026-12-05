@@ -33,7 +33,7 @@ Pentru a vedea cum funcționează plata cu MIA POS eComm, accesați: [https://ec
 Instrucțiuni de utilizare:
 1. În câmpul `URL redirecționare după plată cu succes`, introduceți URL-ul unde clientul va fi redirecționat după o plată reușită.
 2. În câmpul `URL redirecționare după plată eșuată`, introduceți URL-ul unde clientul va fi redirecționat după o plată eșuată.
-3. În câmpul `URL notificare (callbackUrl)`, introduceți URL-ul unde MIA POS va trimite rezultatul semnat al tranzacției.
+3. În câmpul `URL notificare (callbackUrl)`, introduceți URL-ul unde MIA POS va trimite rezultatul semnat al tranzacției. Acesta trebuie să fie o adresă publică din internet.
 4. Introduceți suma în câmpul `Suma achiziției` și completați restul informațiilor despre plată.
 5. Apăsați pe butonul **Plătește cu MIA**.
 6. În cazul unui proces reușit, clientul va fi redirecționat către URL-ul de checkout. Plata QR va fi procesată automat în 30 de secunde. După finalizare, clientul va vedea un ecran de confirmare și va fi redirecționat către URL-ul de succes.

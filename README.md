@@ -33,7 +33,7 @@ To see how payments via MIA POS eComm work, visit: [https://ecomm-test.miapos.md
 Usage instructions:
 1. In the `URL redirecționare după plată cu succes` field, enter the URL where the customer will be redirected after a successful payment.
 2. In the `URL redirecționare după plată eșuată` field, enter the URL where the customer will be redirected after a failed payment.
-3. In the `URL notificare (callbackUrl)` field, enter the URL where MIA POS will send the signed transaction result.
+3. In the `URL notificare (callbackUrl)` field, enter the URL where MIA POS will send the signed transaction result. It must be a public internet address.
 4. Enter the amount in the `Suma achiziției` field and fill in the other payment details.
 5. Click the **Plătește cu MIA** button.
 6. If the requests are successful, the customer will be redirected to the checkout URL. The QR code payment will be processed automatically within 30 seconds. After completion, the customer will see a success screen and will be redirected to the merchant's success URL.

@@ -25,6 +25,23 @@ To begin integration with MIA POS eComm, the merchant must configure the followi
 - **paymentType**: The type of payment (`qr` for QR code or `rtp` for Request to Pay).
 - **ecommBaseUrl**: The base URL for the MIA POS API (e.g., `https://ecomm-test.miapos.md`).
 
+**Changing the secret key.** A merchant administrator can issue a new `secretKey` in the merchant portal, confirming it with a code sent by e-mail. The bank can also issue a new key for the merchant; it is then sent by e-mail to the merchant administrator. The `merchantId` stays the same, and all administrators of the merchant receive an e-mail about the change.
+
+> Changing the key in the merchant portal is available starting with the December 2026 release.
+
+From the moment the new key is issued:
+
+- `POST /ecomm/api/v1/token` with the old `secretKey` responds `401`. There is no period when both keys work.
+- An `accessToken` issued before keeps working until it expires (`accessTokenExpiresIn`). Treat a `refreshToken` issued before as invalid: request a new token pair with the new key.
+- Pay links created in the merchant portal and payments created on MIA POS terminals need no change: they use the new key by themselves.
+
+What your integration should do:
+
+- Keep `secretKey` in the settings of your backend or of the website module, not in the code, so that it can be replaced without a new release. Never put it in a web page or a mobile app.
+- After a change, enter the new key in every system that signs in with this `merchantId`: the website module, your backend, your own or third-party systems connected through the API or SDK. Until then, payments through them fail.
+- On `401` from `/ecomm/api/v1/token/refresh`, request a new token pair from `/ecomm/api/v1/token` once. On `401` from `/ecomm/api/v1/token`, stop and report it to the person in charge: the key was probably changed. Do not repeat the request in a loop: refused sign-ins count towards the limit of section 3.1, and over it every token request from your server's address is refused until the window ends, including requests with the new key.
+- Issue a new key when the current one may have been disclosed (for example, it got into a code repository, a log or a message), and when a person or a contractor who had access to it stops working with you.
+
 ---
 
 ### **2. Collecting Order Information**

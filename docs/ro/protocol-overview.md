@@ -25,6 +25,23 @@ Pentru a începe integrarea cu MIA POS eComm, comerciantul trebuie să configure
 - **paymentType**: Tipul plății (`qr` pentru QR code sau `rtp` pentru Request to Pay).
 - **ecommBaseUrl**: URL-ul de bază pentru API-ul MIA POS (ex. `https://ecomm-test.miapos.md`).
 
+**Schimbarea cheii secrete.** Un administrator al comerciantului poate emite un `secretKey` nou în portalul comerciantului, confirmând cu un cod primit pe e-mail. Și banca poate emite o cheie nouă pentru comerciant; în acest caz, cheia se trimite pe e-mail administratorului comerciantului. `merchantId` rămâne același, iar toți administratorii comerciantului primesc un e-mail despre schimbare.
+
+> Schimbarea cheii în portalul comerciantului este disponibilă începând cu versiunea din decembrie 2026.
+
+Din momentul în care cheia nouă este emisă:
+
+- `POST /ecomm/api/v1/token` cu `secretKey` vechi răspunde `401`. Nu există o perioadă în care funcționează ambele chei.
+- Un `accessToken` emis anterior funcționează până la expirare (`accessTokenExpiresIn`). Considerați invalid un `refreshToken` emis anterior: solicitați o nouă pereche de token-uri cu cheia nouă.
+- Linkurile de plată create în portalul comerciantului și plățile create pe terminalele MIA POS nu trebuie modificate: trec singure la cheia nouă.
+
+Ce trebuie să facă integrarea:
+
+- Păstrați `secretKey` în setările backend-ului sau ale modulului pentru site, nu în cod, ca să poată fi înlocuit fără o versiune nouă. Nu îl puneți niciodată într-o pagină web sau într-o aplicație mobilă.
+- După schimbare, introduceți cheia nouă în fiecare sistem care se autentifică cu acest `merchantId`: modulul pentru site, backend-ul dvs., sistemele proprii sau terțe conectate prin API sau SDK. Până atunci, plățile prin ele nu reușesc.
+- La `401` de la `/ecomm/api/v1/token/refresh`, solicitați o singură dată o nouă pereche de token-uri la `/ecomm/api/v1/token`. La `401` de la `/ecomm/api/v1/token`, opriți-vă și anunțați persoana responsabilă: cel mai probabil cheia a fost schimbată. Nu repetați solicitarea în buclă: autentificările refuzate se numără la limita din secțiunea 3.1, iar peste ea orice solicitare de token de la adresa serverului dvs. este refuzată până la sfârșitul ferestrei, inclusiv cele cu cheia nouă.
+- Emiteți o cheie nouă când cea curentă ar fi putut fi divulgată (de exemplu, a ajuns într-un depozit de cod, într-un jurnal sau într-un mesaj) și când o persoană sau un contractor care a avut acces la ea nu mai lucrează cu dvs.
+
 ---
 
 ### **2. Colectarea informațiilor despre comandă**
